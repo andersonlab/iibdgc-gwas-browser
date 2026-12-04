@@ -1,0 +1,611 @@
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --text: #1b2430;
+  --muted: #667085;
+  --border: #dfe3e8;
+  --accent: #2f5fd0;
+  --accent-soft: #e8eefc;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d;
+    --panel: #1c2128;
+    --text: #e6eaf0;
+    --muted: #9aa4b2;
+    --border: #2d343d;
+    --accent: #7ba1ff;
+    --accent-soft: #24304a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The browser's own [hidden] rule is weaker than any class that sets display,
+   so anything toggled with the hidden attribute needs this to stay hidden. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- header ---------- */
+
+header {
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  padding: 18px 24px;
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+h1 {
+  font-size: 19px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* The title doubles as a way back to the search-only view, without looking
+   like a link. */
+a.home { color: inherit; cursor: pointer; }
+a.home:hover { text-decoration: none; }
+a.home:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ---------- search ---------- */
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+main.wide { max-width: none; }
+
+.search-block {
+  max-width: 560px;
+  margin: 0 auto;
+  transition: margin 0.2s ease;
+}
+
+.search-block.compact { margin: 0 0 20px; }
+
+/* The signal list needs more than the search column's width. */
+.search-block.browsing { max-width: 920px; }
+
+.search-shell { position: relative; }
+
+#search {
+  width: 100%;
+  padding: 13px 15px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+#search:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.hint {
+  margin: 10px 2px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hint button {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+#suggestions {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+#suggestions li {
+  padding: 8px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#suggestions li[aria-selected="true"] { background: var(--accent-soft); }
+
+#suggestions li .gene {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+}
+
+#suggestions li .gene b { color: var(--accent); }
+
+#suggestions .group {
+  padding: 8px 11px 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: default;
+}
+
+/* Marks the genes that also have regional association plots. */
+.tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  vertical-align: 1px;
+}
+
+/* Signal class: distinct from the accent-coloured plot tags. */
+.tag.class {
+  color: var(--text);
+  background: var(--border);
+}
+
+.tag.muted {
+  color: var(--muted);
+  background: var(--bg);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+#suggestions .empty {
+  color: var(--muted);
+  cursor: default;
+  text-align: center;
+}
+
+/* ---------- examples ---------- */
+
+/* Wider than the search column, still centred on it, so a signal id and its
+   description stay on one line. */
+.examples {
+  margin: 26px 0 0 50%;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 48px));
+}
+
+/* Only useful before anything is selected. */
+.search-block.compact .examples { display: none; }
+
+.examples-intro {
+  margin: 0 2px 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.example-group + .example-group { margin-top: 16px; }
+
+.example-head {
+  margin: 0 2px 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.example-head b { color: var(--text); font-weight: 600; }
+
+.example-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: baseline;
+  margin: 0 2px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Breathing room between the signal, its gene chips and any trailing note. */
+.example-item > span { margin-left: 6px; }
+
+.example-item .chip { padding: 2px 8px; }
+
+.example-link {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  padding: 2px 7px;
+  min-width: 172px;
+  text-align: left;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.example-link:hover { border-color: var(--accent); }
+
+/* ---------- browse by initial ---------- */
+
+.browse {
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.browse-modes {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  margin: 0 8px 10px 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  vertical-align: top;
+}
+
+.letter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.letter {
+  min-width: 30px;
+  padding: 5px 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.letter:hover { background: var(--bg); }
+
+.letter[aria-selected="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.browse-count {
+  margin: 10px 2px 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.gene-grid {
+  display: grid;
+  /* Wide enough for a gene symbol plus its "high priority" tag, which more
+     than half the genes carry. */
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 2px 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+/* Signal ids carry several tags, so they need much more room than a gene symbol. */
+.gene-grid.wide-cells { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+
+.gene-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  padding: 5px 7px;
+  color: var(--text);
+  background: none;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gene-chip:hover { color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- viewer ---------- */
+
+.view-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  margin: 0 2px 12px;
+}
+
+.mono.big { font-size: 17px; font-weight: 600; }
+
+.view-head-kind {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.view-head-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  margin: 0 2px 14px;
+}
+
+.chip-row-label {
+  color: var(--muted);
+  font-size: 13px;
+  margin-right: 3px;
+}
+
+.chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  padding: 4px 9px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.chip:hover { border-color: var(--accent); }
+
+.chip.muted {
+  color: var(--muted);
+  background: var(--panel);
+  border-color: var(--border);
+}
+
+.chip.muted:hover { color: var(--text); border-color: var(--muted); }
+
+.caption.standalone { margin: 0 2px 16px; }
+
+/* ---------- credible sets ---------- */
+
+.cs-block { margin: 0 0 18px; }
+
+.cs-block .block-label { margin: 0 2px 4px; }
+
+.cs-block .caption.standalone { margin: 0 2px 8px; }
+
+.cs-table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 900px;
+  font-size: 13px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cs-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cs-table td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.cs-table tr:last-child td { border-bottom: none; }
+
+.cs-table tr.lead td { background: var(--accent-soft); }
+
+.cs-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.cs-table .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+}
+
+.cs-table .aa { color: var(--accent); }
+
+.cs-table .tag { font-size: 9.5px; margin-left: 6px; }
+
+.ghost {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 11px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+.show-all { margin: 8px 2px 0; }
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  margin: 26px 2px 10px;
+}
+
+.section-head:first-child { margin-top: 0; }
+
+.section-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.plot-block + .plot-block { margin-top: 20px; }
+
+.block-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 8px;
+}
+
+.block-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.pheno-toggle {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.pheno {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 12px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.pheno:hover { color: var(--accent); }
+
+.pheno[aria-selected="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.image-frame {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+
+.image-frame a { display: block; }
+
+.image-frame.failed {
+  padding: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.plot {
+  display: block;
+  background: #fff;
+  border-radius: 4px;
+}
+
+/* Striped placeholder while a large PNG downloads. */
+.image-frame.loading .plot {
+  background: repeating-linear-gradient(
+    45deg, var(--accent-soft), var(--accent-soft) 12px, var(--panel) 12px, var(--panel) 24px);
+}
+
+.caption {
+  margin: 12px 2px 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ---------- exonic variants (Table S10) ---------- */
+
+.exonic-list { margin: 0 0 10px; }
+
+.exonic-list .mono.aa { color: var(--accent); }
+
+/* One signal per line, flowing down the page, rather than a wrapped grid in a
+   scrolling box as in the browse panel. */
+.gene-grid.region-list {
+  grid-template-columns: 1fr;
+  max-height: none;
+  overflow: visible;
+  margin-bottom: 18px;
+}
+
+.gene-grid.region-list .gene-chip { padding: 5px 7px; }
+
+/* How a gene was nominated: outlined, since "coloc" is on 666 of 714 genes and
+   should not shout as loudly as the rarer MR and exonic routes. */
+.tag.nomination {
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border);
+  text-transform: none;
+  letter-spacing: 0;
+}

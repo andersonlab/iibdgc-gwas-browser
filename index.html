@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IBD gene plots</title>
+<link rel="stylesheet" href="styles.css?v=396e0768">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1><a href="#" id="homeLink" class="home" title="Back to search">IBD gene plot browser</a></h1>
+    <p class="subtitle">
+      Companion plots for
+      <a href="https://www.medrxiv.org/content/10.64898/2026.05.13.26352926v2.full" target="_blank" rel="noopener">Fachal <em>et al.</em>,
+      &ldquo;Resolving inflammatory bowel disease risk variants to genes and cell types&rdquo;</a>
+    </p>
+  </div>
+</header>
+
+<main id="main">
+  <div class="search-block" id="searchBlock">
+    <div class="search-shell">
+      <input id="search" type="text" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-autocomplete="list"
+             aria-controls="suggestions" placeholder="Gene, variant, region or position, e.g. IL23R or chr1:67240275">
+      <ul id="suggestions" role="listbox" hidden></ul>
+    </div>
+    <p class="hint">
+      <span id="geneCount"></span> candidate effector genes across <span id="variantCount"></span> signals;
+      <span id="doeCount"></span> genes have a direction-of-effect plot.
+      <button type="button" id="browseToggle" aria-expanded="false" aria-controls="browsePanel">Browse genes, signals and regions</button>
+    </p>
+
+    <div class="browse" id="browsePanel" hidden>
+      <div class="browse-modes" id="browseModes" role="tablist" aria-label="Browse by">
+        <button type="button" class="pheno" data-mode="genes" role="tab" aria-selected="true">Genes</button>
+        <button type="button" class="pheno" data-mode="variants" role="tab" aria-selected="false">Signals</button>
+        <button type="button" class="pheno" data-mode="regions" role="tab" aria-selected="false">Regions</button>
+      </div>
+      <div class="browse-modes" id="browseFilters" role="tablist" aria-label="Signal class" hidden>
+        <button type="button" class="pheno" data-class="all" role="tab" aria-selected="true">All</button>
+        <button type="button" class="pheno" data-class="CD" role="tab" aria-selected="false">CD</button>
+        <button type="button" class="pheno" data-class="UC" role="tab" aria-selected="false">UC</button>
+        <button type="button" class="pheno" data-class="IBD" role="tab" aria-selected="false">IBD</button>
+      </div>
+      <div class="letter-strip" id="keyStrip" role="tablist" aria-label="Group"></div>
+      <p class="browse-count" id="browseCount"></p>
+      <div class="gene-grid" id="browseList"></div>
+    </div>
+
+    <div class="examples" id="examples"></div>
+  </div>
+
+  <section id="viewer" hidden></section>
+</main>
+
+<script src="genes.js?v=60da8fba"></script>
+<script src="app.js?v=10ca27d7"></script>
+</body>
+</html>
