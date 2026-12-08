@@ -652,6 +652,10 @@
     return head;
   }
 
+  // Each regional block needs a unique id so its buttons can point at the
+  // panel they swap; a page can carry one block per signal.
+  var blockSeq = 0;
+
   // A signal is plotted once per phenotype it was analysed in, so the
   // phenotypes become a toggle over one image rather than stacked copies.
   // Whether the plot carries colocalisation panels varies by phenotype, so
@@ -668,8 +672,25 @@
     bar.appendChild(label);
 
     var frameHolder = document.createElement('div');
+    frameHolder.className = 'block-frame';
+    frameHolder.id = 'plotPanel' + (++blockSeq);
+    frameHolder.setAttribute('role', 'tabpanel');
+
+    // The buttons name the phenotype but not what it selects, so the group
+    // carries a visible legend as well as the accessible name.
+    var group = document.createElement('div');
+    group.className = 'pheno-group';
+    var legend = document.createElement('span');
+    legend.className = 'pheno-group-label';
+    legend.textContent = 'Phenotype:';
+    group.appendChild(legend);
+
     var buttons = document.createElement('div');
     buttons.className = 'pheno-toggle';
+    buttons.setAttribute('role', 'tablist');
+    buttons.setAttribute('aria-label', 'Phenotype');
+    group.appendChild(buttons);
+
     var order = ['cd', 'uc', 'ibd'];
     var byPheno = {};
     v[4].forEach(function (i) { byPheno[RP[i][1]] = i; });
@@ -716,13 +737,17 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'pheno';
+      // aria-selected is only meaningful on a role=tab, and these were plain
+      // buttons in an unlabelled div, so screen readers ignored the state.
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-controls', frameHolder.id);
       b.dataset.pheno = pheno;
       b.textContent = PHENO_LABEL[pheno];
       b.title = RP[byPheno[pheno]][2] ? 'Has colocalisation panels' : 'GWAS panel only';
       b.addEventListener('click', function () { show(pheno); });
       buttons.appendChild(b);
     });
-    bar.appendChild(buttons);
+    bar.appendChild(group);
 
     block.appendChild(bar);
     block.appendChild(frameHolder);

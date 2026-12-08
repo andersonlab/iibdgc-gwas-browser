@@ -6,6 +6,9 @@
   --border: #dfe3e8;
   --accent: #2f5fd0;
   --accent-soft: #e8eefc;
+  /* Text that sits on a solid --accent fill; the dark accent is light enough
+     that white on it would be unreadable, so it flips with the scheme. */
+  --accent-on: #ffffff;
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.06);
   --radius: 10px;
 }
@@ -19,6 +22,7 @@
     --border: #2d343d;
     --accent: #7ba1ff;
     --accent-soft: #24304a;
+    --accent-on: #14181d;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
   }
 }
@@ -500,14 +504,25 @@ main.wide { max-width: none; }
 
 .plot-block + .plot-block { margin-top: 20px; }
 
+/* The phenotype toggle used to float at the right-hand end of this bar, a
+   screen's width from the plot it controls, and readers missed it. The bar is
+   now the plot card's own header - same panel, border and top corners, welded
+   to the frame below - so the buttons read as part of the plot, and everything
+   in it packs to the left where the eye already is. */
 .block-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px 28px;
   align-items: center;
-  justify-content: space-between;
-  margin: 0 2px 8px;
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
 }
+
+.block-frame .image-frame { border-radius: 0 0 var(--radius) var(--radius); }
 
 .block-label {
   margin: 0;
@@ -519,15 +534,6 @@ main.wide { max-width: none; }
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12.5px;
   color: var(--text);
-}
-
-.pheno-toggle {
-  display: flex;
-  gap: 3px;
-  padding: 3px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
 }
 
 .pheno {
@@ -542,11 +548,70 @@ main.wide { max-width: none; }
   cursor: pointer;
 }
 
-.pheno:hover { color: var(--accent); }
+/* Colour alone left the hover indistinguishable on an already-selected tab. */
+.pheno:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
 
 .pheno[aria-selected="true"] {
   color: var(--accent);
   background: var(--accent-soft);
+}
+
+/* Everything below is scoped to the plot header's toggle: the base .pheno
+   sizing above is shared with the browse panel's tabs, which are not the
+   thing that was being missed. */
+.pheno-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pheno-group-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pheno-toggle {
+  display: flex;
+  gap: 6px;
+}
+
+.pheno-toggle .pheno {
+  font-size: 14px;
+  min-width: 62px;
+  padding: 7px 16px;
+  color: var(--text);
+  /* Not --panel: the bar behind them is --panel, so in dark mode the unselected
+     buttons would differ from it only by a very low-contrast border. */
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.pheno-toggle .pheno:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* A solid fill, not the pale tint this used to carry - at a glance that one
+   did not look selected, and in dark mode it barely differed from the panel
+   behind it. */
+.pheno-toggle .pheno[aria-selected="true"] {
+  color: var(--accent-on);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.18);
+}
+
+.pheno-toggle .pheno[aria-selected="true"]:hover {
+  color: var(--accent-on);
+  background: var(--accent);
 }
 
 .image-frame {
